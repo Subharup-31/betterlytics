@@ -13,8 +13,12 @@ import {
 } from '@/entities/analytics/events.entities';
 import { calculatePercentage } from '@/utils/mathUtils';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { getGlobalPropertiesForEvent } from '@/services/analytics/globalProperties.service';
+import { toEventPropertyAnalyticsFromGlobalEvent } from '@/presenters/toEventPropertyAnalyticsFromGlobalEvent';
 
 const MAX_TOP_VALUES = 10;
+const GLOBAL_PROPERTIES_KEYS_FOR_EVENT_LIMIT = 10;
+const GLOBAL_PROPERTIES_VALUES_FOR_EVENT_LIMIT = 20;
 
 export async function getCustomEventsOverviewForSite(siteQuery: BASiteQuery, limit: number) {
   return getCustomEventsOverview(siteQuery, limit);
@@ -32,15 +36,25 @@ export async function getEventPropertiesAnalyticsForSite(
   siteQuery: BASiteQuery,
   eventName: string,
 ): Promise<EventPropertiesOverview> {
-  const rawPropertyData = await getEventPropertyData(siteQuery, eventName);
+  const [rawPropertyData, globalAggregate] = await Promise.all([
+    getEventPropertyData(siteQuery, eventName),
+    getGlobalPropertiesForEvent(
+      siteQuery,
+      eventName,
+      GLOBAL_PROPERTIES_KEYS_FOR_EVENT_LIMIT,
+      GLOBAL_PROPERTIES_VALUES_FOR_EVENT_LIMIT,
+    ),
+  ]);
 
   const totalEvents = rawPropertyData.length;
   const properties = processPropertyData(rawPropertyData);
+  const globalProperties = toEventPropertyAnalyticsFromGlobalEvent(globalAggregate);
 
   return {
     eventName,
     totalEvents,
     properties,
+    globalProperties,
   };
 }
 
