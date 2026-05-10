@@ -1,4 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+import { ScrollBar } from '@/components/ui/scroll-area';
 import { EventPropertyAnalytics } from '@/entities/analytics/events.entities';
 import { PropertyValueBar } from '@/components/PropertyValueBar';
 import { cn } from '@/lib/utils';
@@ -42,22 +44,24 @@ export function PropertyRow({ property, isExpanded, onToggle }: PropertyRowProps
       </div>
 
       {isExpanded && hasValues && (
-        <>
-          {/* Connecting border */}
-          <div className='bg-border/80 absolute top-10 bottom-0 left-[1.15rem] w-px' />
+        <ScrollAreaPrimitive.Root className='relative max-h-[17.5rem]'>
+          <ScrollAreaPrimitive.Viewport className='h-full w-full'>
+            {/* Connecting border */}
+            <div className='bg-border/80 absolute top-0 bottom-0 left-[1.15rem] w-px' />
+            <div className='ml-7 space-y-2'>
+              {property.topValues.map((value, index) => (
+                <PropertyValueBar key={index} value={value} />
+              ))}
 
-          <div className='ml-7 space-y-2'>
-            {property.topValues.map((value, index) => (
-              <PropertyValueBar key={index} value={value} />
-            ))}
-
-            {property.uniqueValueCount > property.topValues.length && (
-              <div className='text-muted-foreground flex items-center gap-2 px-3 py-1.5 text-xs'>
-                <span>+{property.uniqueValueCount - property.topValues.length} more</span>
-              </div>
-            )}
-          </div>
-        </>
+              {property.uniqueValueCount > property.topValues.length && (
+                <div className='text-muted-foreground flex items-center gap-2 px-3 py-1.5 text-xs'>
+                  <span>+{property.uniqueValueCount - property.topValues.length} more</span>
+                </div>
+              )}
+            </div>
+          </ScrollAreaPrimitive.Viewport>
+          <ScrollBar className='translate-x-1' />
+        </ScrollAreaPrimitive.Root>
       )}
     </div>
   );
