@@ -55,6 +55,7 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
         <PropertyGroup
           label={t('eventProperties')}
           properties={eventProperties}
+          keyPrefix='event'
           expandedProperties={expandedProperties}
           onToggleProperty={onToggleProperty}
           emptyMessage={t('noEventProperties')}
@@ -62,6 +63,7 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
         <PropertyGroup
           label={t('globalProperties')}
           properties={globalProperties}
+          keyPrefix='global'
           expandedProperties={expandedProperties}
           onToggleProperty={onToggleProperty}
           emptyMessage={t('noGlobalProperties')}
@@ -74,12 +76,20 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
 interface PropertyGroupProps {
   label: string;
   properties: EventPropertyAnalytics[];
+  keyPrefix: 'event' | 'global';
   expandedProperties: Set<string>;
   onToggleProperty: (propertyName: string) => void;
   emptyMessage: string;
 }
 
-function PropertyGroup({ label, properties, expandedProperties, onToggleProperty, emptyMessage }: PropertyGroupProps) {
+function PropertyGroup({
+  label,
+  properties,
+  keyPrefix,
+  expandedProperties,
+  onToggleProperty,
+  emptyMessage,
+}: PropertyGroupProps) {
   return (
     <div>
       <div className='text-muted-foreground mb-2 text-xs font-medium'>{label}</div>
@@ -87,14 +97,17 @@ function PropertyGroup({ label, properties, expandedProperties, onToggleProperty
         <p className='text-muted-foreground py-2 text-xs'>{emptyMessage}</p>
       ) : (
         <div className='space-y-4'>
-          {properties.map((property) => (
-            <PropertyRow
-              key={property.propertyName}
-              property={property}
-              isExpanded={expandedProperties.has(property.propertyName)}
-              onToggle={() => onToggleProperty(property.propertyName)}
-            />
-          ))}
+          {properties.map((property) => {
+            const namespacedKey = `${keyPrefix}:${property.propertyName}`;
+            return (
+              <PropertyRow
+                key={namespacedKey}
+                property={property}
+                isExpanded={expandedProperties.has(namespacedKey)}
+                onToggle={() => onToggleProperty(namespacedKey)}
+              />
+            );
+          })}
         </div>
       )}
     </div>

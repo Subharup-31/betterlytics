@@ -17,8 +17,8 @@ export type GlobalPropertyKeyValueRow = z.infer<typeof GlobalPropertyKeyValueRow
 
 export const GlobalPropertyEventCountRowSchema = z.object({
   property_key: z.string(),
-  event_count: z.number(),
-  unique_value_count: z.number(),
+  event_count: z.coerce.number(),
+  unique_value_count: z.coerce.number(),
 });
 
 export type GlobalPropertyEventCountRow = z.infer<typeof GlobalPropertyEventCountRowSchema>;
@@ -26,7 +26,7 @@ export type GlobalPropertyEventCountRow = z.infer<typeof GlobalPropertyEventCoun
 export const GlobalPropertyEventValueRowSchema = z.object({
   property_key: z.string(),
   value: z.string(),
-  event_count: z.number(),
+  event_count: z.coerce.number(),
 });
 
 export type GlobalPropertyEventValueRow = z.infer<typeof GlobalPropertyEventValueRowSchema>;

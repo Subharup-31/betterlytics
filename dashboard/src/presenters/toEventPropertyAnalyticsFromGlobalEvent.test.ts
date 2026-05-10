@@ -68,4 +68,17 @@ describe('toEventPropertyAnalyticsFromGlobalEvent', () => {
     ]);
     expect(result[0].topValues).toEqual([]);
   });
+
+  it('returns 0 percent (not NaN) when event_count is 0', () => {
+    const result = toEventPropertyAnalyticsFromGlobalEvent([
+      {
+        property_key: 'plan',
+        event_count: 0,
+        unique_value_count: 0,
+        values: [{ value: 'pro', event_count: 0 }],
+      },
+    ]);
+    expect(result[0].topValues[0].percentage).toBe(0);
+    expect(result[0].topValues[0].relativePercentage).toBe(0);
+  });
 });
