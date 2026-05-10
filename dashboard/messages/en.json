@@ -2347,7 +2347,12 @@
       "expandedEventContent": {
         "loading": "Loading properties...",
         "noProperties": "No Properties",
-        "noPropertiesDesc": "This event has no custom properties."
+        "noPropertiesDesc": "This event has no custom properties.",
+        "eventProperties": "Event properties",
+        "globalProperties": "Global properties",
+        "noEventProperties": "No event properties on these events.",
+        "noGlobalProperties": "No global properties on these events.",
+        "noEventOrGlobalProperties": "No event or global properties recorded for these events."
       }
     },
     "tabbedTable": {

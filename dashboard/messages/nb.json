@@ -2358,7 +2358,12 @@
       "expandedEventContent": {
         "loading": "Laster inn egenskaper...",
         "noProperties": "Ingen egenskaper",
-        "noPropertiesDesc": "Denne hendelsen har ingen brukerdefinerte egenskaper."
+        "noPropertiesDesc": "Denne hendelsen har ingen brukerdefinerte egenskaper.",
+        "eventProperties": "Hendelsesegenskaper",
+        "globalProperties": "Globale egenskaper",
+        "noEventProperties": "Ingen hendelsesegenskaper for disse hendelsene.",
+        "noGlobalProperties": "Ingen globale egenskaper for disse hendelsene.",
+        "noEventOrGlobalProperties": "Ingen hendelses- eller globale egenskaper registrert for disse hendelsene."
       }
     },
     "tabbedTable": {
