@@ -4,7 +4,8 @@ import {
   closestCenter,
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -87,7 +88,9 @@ export function FunnelStepAccordion({
   );
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    // Touch needs a delay so taps/scrolls don't activate drag — touch-and-hold to reorder.
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
@@ -157,7 +160,7 @@ export function FunnelStepAccordion({
             collapsible
             value={openStepId ?? ''}
             onValueChange={(value) => setOpenStepId(value || undefined)}
-            className='flex flex-col gap-3 px-3 py-3 lg:pr-6'
+            className='flex flex-col gap-3 py-3 pl-3 pr-3 sm:pl-px sm:pr-0'
           >
             {localSteps.map((step, index) => (
               <FunnelStepAccordionItem

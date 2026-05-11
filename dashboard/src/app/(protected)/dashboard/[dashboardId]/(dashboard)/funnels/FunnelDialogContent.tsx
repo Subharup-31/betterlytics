@@ -69,8 +69,8 @@ export function FunnelDialogContent({
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-4 p-4 bg-card border-border border-1 rounded-lg'>
-      <div className='flex flex-wrap items-end gap-4 pl-3'>
-        <div className='max-w-md min-w-40'>
+      <div className='flex flex-wrap items-end gap-4'>
+        <div className='w-full sm:w-auto sm:max-w-md sm:min-w-40'>
           <Label htmlFor='name' className='text-foreground mb-1 block'>
             {labels.name} <span className='text-destructive'>*</span>
           </Label>

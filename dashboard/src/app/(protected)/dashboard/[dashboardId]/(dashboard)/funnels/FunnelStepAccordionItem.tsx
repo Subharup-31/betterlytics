@@ -13,7 +13,7 @@ import { AccordionContent, AccordionItem } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui-extended/tooltip';
 import type { QueryFilter } from '@/entities/analytics/filter.entities';
 import type { FunnelStep } from '@/entities/analytics/funnels.entities';
 import { cn } from '@/lib/utils';
@@ -65,16 +65,16 @@ function FunnelStepAccordionItemComponent({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'group/step relative flex items-start gap-4',
+        'group/step relative flex items-start',
+        'gap-2 sm:gap-4',
         isDragging && 'z-10 cursor-grabbing drop-shadow-lg [&_*]:!cursor-grabbing',
       )}
       {...pointerListeners}
     >
-      {/* Standalone drag handle — its own bordered card, sibling of the AccordionItem.
-          Height matches the closed Header height so it stays aligned with the Trigger row
-          regardless of expansion. Listeners are also on the outer wrapper so mouse drag
-          works from the row body; the handle owns `attributes` so it's the keyboard
-          focus + screen-reader target for drag. */}
+      {/* Standalone drag handle — bordered card, sibling of the AccordionItem.
+          Hidden on mobile; touch-and-hold on the row body drives drag there via the
+          TouchSensor delay constraint. The handle owns `attributes` so it remains the
+          keyboard focus + screen-reader target for drag on desktop. */}
       <Tooltip>
         <TooltipTrigger asChild>
           <div
@@ -82,8 +82,9 @@ function FunnelStepAccordionItemComponent({
             {...listeners}
             aria-label={t('tooltip.reorderStep', { index: index + 1 })}
             className={cn(
+              'hidden sm:flex',
               'bg-card dark:bg-secondary/50 text-primary',
-              'flex h-[2.25rem] w-6 items-center justify-center rounded-md border my-2',
+              'h-[2.25rem] w-6 items-center justify-center rounded-md border my-2',
               'cursor-grab active:cursor-grabbing',
               'focus-visible:ring focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none',
             )}
@@ -108,8 +109,10 @@ function FunnelStepAccordionItemComponent({
           <div className='relative flex flex-1'>
             <div
               className={cn(
-                'relative grid w-full grid-cols-[10rem_1fr_auto_auto] items-center gap-2.5',
-                'pr-3 pl-5 py-2.5',
+                'relative z-10 grid w-full items-center',
+                'grid-cols-[1fr_auto_auto] sm:grid-cols-[10rem_1fr_auto_auto]',
+                'gap-1.5 sm:gap-2.5',
+                'pr-2 pl-4 py-2 sm:pr-3 sm:pl-5 sm:py-2.5',
                 'pointer-events-none select-none',
               )}
             >
@@ -122,7 +125,7 @@ function FunnelStepAccordionItemComponent({
                 placeholder={tFilters('namePlaceholder')}
                 className={cn(
                   'pointer-events-auto cursor-text',
-                  'h-8 w-60',
+                  'h-8 w-full sm:w-60',
                   'placeholder:text-muted-foreground/70',
                   showNameError && 'border-destructive',
                 )}
@@ -133,6 +136,7 @@ function FunnelStepAccordionItemComponent({
               <Badge
                 variant='secondary'
                 className={cn(
+                  'hidden sm:inline-flex',
                   'h-5 px-2 text-xs font-medium',
                   showFilterEmptyError && 'border-destructive/50 bg-destructive/10 text-destructive',
                 )}
@@ -170,7 +174,7 @@ function FunnelStepAccordionItemComponent({
               }}
               className={cn(
                 'absolute inset-0 cursor-pointer rounded-md',
-                'focus-visible:ring-primary/40 focus-visible:ring-2 focus-visible:outline-none',
+                'focus-visible:ring focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none',
               )}
             >
               {/* Step number — child of Trigger so the protruding half is part of the click target */}
@@ -179,7 +183,8 @@ function FunnelStepAccordionItemComponent({
                 className={cn(
                   'font-mono tabular-nums',
                   'px-1.5 rounded-full',
-                  'absolute top-1/2 left-0 z-10 -translate-x-1/2 -translate-y-1/2',
+                  'absolute top-1/2 z-10 -translate-y-1/2',
+                  'left-0 -translate-x-3/5',
                 )}
               >
                 {index + 1}
@@ -206,6 +211,7 @@ function FunnelStepAccordionItemComponent({
                 'absolute top-0 right-0 z-10 size-5 -translate-y-1/2 translate-x-1/2 rounded-full',
                 'opacity-0 transition-opacity duration-150',
                 'group-hover/step:opacity-100',
+                'max-sm:group-data-[state=open]/item:opacity-100',
                 'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:border',
               )}
             >

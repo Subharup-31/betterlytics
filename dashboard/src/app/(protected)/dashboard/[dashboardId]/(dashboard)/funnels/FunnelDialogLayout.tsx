@@ -44,7 +44,7 @@ export function FunnelDialogLayout({
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         {children}
-        <DialogFooter className='flex items-end justify-end gap-2'>{footer}</DialogFooter>
+        <DialogFooter className='flex flex-row justify-end gap-2'>{footer}</DialogFooter>
       </DialogContent>
     </Dialog>
   );
