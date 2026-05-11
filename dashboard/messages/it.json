@@ -2449,13 +2449,10 @@
           "one": "1 filtro",
           "many": "{count} filtri"
         },
-        "aria": {
+        "tooltip": {
           "deleteStep": "Elimina passaggio {index}",
           "reorderStep": "Riordina passaggio {index}",
           "toggleStep": "Mostra/nascondi passaggio {index}"
-        },
-        "tooltip": {
-          "deleteStep": "Elimina questo passaggio del funnel"
         }
       },
       "edit": {

@@ -2449,13 +2449,10 @@
           "one": "1 filter",
           "many": "{count} filtre"
         },
-        "aria": {
+        "tooltip": {
           "deleteStep": "Slett trinn {index}",
           "reorderStep": "Omorganiser trinn {index}",
           "toggleStep": "Vis/skjul trinn {index}"
-        },
-        "tooltip": {
-          "deleteStep": "Slett dette trakttrinnet"
         }
       },
       "edit": {

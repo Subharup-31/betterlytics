@@ -13,6 +13,7 @@ import { AccordionContent, AccordionItem } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { QueryFilter } from '@/entities/analytics/filter.entities';
 import type { FunnelStep } from '@/entities/analytics/funnels.entities';
 import { cn } from '@/lib/utils';
@@ -50,6 +51,7 @@ function FunnelStepAccordionItemComponent({
 
   const sortable = useSortable({ id: step.id });
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = sortable;
+  const { onKeyDown: _keyboardActivator, ...pointerListeners } = listeners ?? {};
 
   const handleFiltersChange = useCallback(
     (next: QueryFilter[]) => {
@@ -66,52 +68,51 @@ function FunnelStepAccordionItemComponent({
         'group/step relative flex items-start gap-4',
         isDragging && 'z-10 cursor-grabbing drop-shadow-lg [&_*]:!cursor-grabbing',
       )}
-      {...listeners}
+      {...pointerListeners}
     >
       {/* Standalone drag handle — its own bordered card, sibling of the AccordionItem.
           Height matches the closed Header height so it stays aligned with the Trigger row
           regardless of expansion. Listeners are also on the outer wrapper so mouse drag
           works from the row body; the handle owns `attributes` so it's the keyboard
           focus + screen-reader target for drag. */}
-      <div
-        {...attributes}
-        {...listeners}
-        aria-label={t('aria.reorderStep', { index: index + 1 })}
-        className='bg-card dark:bg-secondary/50 text-primary flex h-[2.25rem] w-6 cursor-grab items-center justify-center rounded-md border my-2 active:cursor-grabbing focus-visible:ring-primary/40 focus-visible:ring-2 focus-visible:outline-none'
-      >
-        <GripVertical className='size-5' />
-      </div>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div
+            {...attributes}
+            {...listeners}
+            aria-label={t('tooltip.reorderStep', { index: index + 1 })}
+            className={cn(
+              'bg-card dark:bg-secondary/50 text-primary',
+              'flex h-[2.25rem] w-6 items-center justify-center rounded-md border my-2',
+              'cursor-grab active:cursor-grabbing',
+              'focus-visible:ring focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none',
+            )}
+          >
+            <GripVertical className='size-5' />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>{t('tooltip.reorderStep', { index: index + 1 })}</TooltipContent>
+      </Tooltip>
 
       <AccordionItem
         value={step.id}
         className={cn(
-          'group/item dark:bg-secondary/50 bg-card relative flex-1 rounded-md border transition-colors',
+          'group/item',
+          'bg-card dark:bg-secondary/50',
+          'relative flex-1 rounded-md border transition-colors',
           'data-[state=open]:border-primary/40',
           showFilterEmptyError && 'border-destructive/40',
         )}
       >
-        <AccordionPrimitive.Header className='relative flex'>
+        <AccordionPrimitive.Header className='group/header relative flex'>
           <div className='relative flex flex-1'>
-            {/* Transparent trigger overlay — captures clicks for accordion toggling without
-                illegally nesting <input> inside <button>. Clicks fall through the visual row
-                (pointer-events-none) to this overlay, except where elements re-enable
-                pointer-events (e.g. the name input and the delete button). */}
-            <AccordionPrimitive.Trigger
-              aria-label={t('aria.toggleStep', { index: index + 1 })}
-              onKeyDown={(e) => {
-                // Prevent Space/Enter on the trigger from bubbling up to the dnd-kit
-                // listeners on the outer wrapper (which would otherwise initiate a drag).
-                // Radix still fires its own toggle handler.
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.stopPropagation();
-                }
-              }}
+            <div
               className={cn(
-                'peer/trigger absolute inset-0 cursor-pointer rounded-md',
-                'focus-visible:ring-primary/40 focus-visible:ring-2 focus-visible:outline-none',
+                'relative grid w-full grid-cols-[10rem_1fr_auto_auto] items-center gap-2.5',
+                'pr-3 pl-5 py-2.5',
+                'pointer-events-none select-none',
               )}
-            />
-            <div className='pointer-events-none relative grid w-full grid-cols-[10rem_1fr_auto_auto] items-center gap-2.5 pr-3 pl-5 py-2.5 select-none'>
+            >
               <Input
                 value={step.name}
                 onChange={(e) => onUpdate({ ...step, name: e.target.value })}
@@ -119,7 +120,12 @@ function FunnelStepAccordionItemComponent({
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder={tFilters('namePlaceholder')}
-                className={cn('pointer-events-auto h-8 w-60 cursor-text placeholder:text-muted-foreground/70', showNameError && 'border-destructive')}
+                className={cn(
+                  'pointer-events-auto cursor-text',
+                  'h-8 w-60',
+                  'placeholder:text-muted-foreground/70',
+                  showNameError && 'border-destructive',
+                )}
               />
 
               <span aria-hidden className='h-full' />
@@ -134,42 +140,85 @@ function FunnelStepAccordionItemComponent({
                 {filterCountText}
               </Badge>
 
-              <PlusMinusToggle className='text-muted-foreground size-4 rounded-md [.peer\/trigger:focus-visible_~_*_&]:ring-2 [.peer\/trigger:focus-visible_~_*_&]:ring-primary/40' />
+              <PlusMinusToggle
+                data-slot='step-fold-indicator'
+                className={cn(
+                  'text-muted-foreground size-4 rounded-md',
+                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-2',
+                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-ring/50',
+                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:border',
+                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:border-ring',
+                )}
+              />
             </div>
+            {/* Transparent trigger overlay — captures clicks for accordion toggling without
+                illegally nesting <input> inside <button>. Clicks fall through the visual row
+                (pointer-events-none) to this overlay, except where elements re-enable
+                pointer-events (e.g. the name input and the delete button).
+                Rendered AFTER the row so tab order is: name → fold toggle. */}
+            <AccordionPrimitive.Trigger
+              data-slot='step-trigger'
+              aria-label={t('tooltip.toggleStep', { index: index + 1 })}
+              title={t('tooltip.toggleStep', { index: index + 1 })}
+              onKeyDown={(e) => {
+                // Prevent Space/Enter on the trigger from bubbling up to the dnd-kit
+                // listeners on the outer wrapper (which would otherwise initiate a drag).
+                // Radix still fires its own toggle handler.
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.stopPropagation();
+                }
+              }}
+              className={cn(
+                'absolute inset-0 cursor-pointer rounded-md',
+                'focus-visible:ring-primary/40 focus-visible:ring-2 focus-visible:outline-none',
+              )}
+            >
+              {/* Step number — child of Trigger so the protruding half is part of the click target */}
+              <Badge
+                aria-hidden
+                className={cn(
+                  'font-mono tabular-nums',
+                  'px-1.5 rounded-full',
+                  'absolute top-1/2 left-0 z-10 -translate-x-1/2 -translate-y-1/2',
+                )}
+              >
+                {index + 1}
+              </Badge>
+            </AccordionPrimitive.Trigger>
           </div>
-
-          {/* Step number — half outside the card on the left edge */}
-          <Badge
-            aria-hidden
-            className='font-mono tabular-nums px-1.5 absolute top-1/2 left-0 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full cursor-grab active:cursor-grabbing'
-          >
-            {index + 1}
-          </Badge>
         </AccordionPrimitive.Header>
 
         {/* Delete — top-right corner pip, conditionally visible on hover / focus-within / open */}
-        <Button
-          type='button'
-          variant='destructive'
-          size='icon'
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onRequestRemoval(step.id);
-          }}
-          aria-label={t('aria.deleteStep', { index: index + 1 })}
-          title={t('tooltip.deleteStep')}
-          className={cn(
-            'cursor-pointer',
-            'absolute top-0 right-0 z-10 size-5 -translate-y-1/2 translate-x-1/2 rounded-full opacity-0 transition-opacity duration-150',
-            'group-hover/step:opacity-100 focus-visible:opacity-100',
-          )}
-        >
-          <X className='size-3' />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type='button'
+              variant='destructive'
+              size='icon'
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onRequestRemoval(step.id);
+              }}
+              aria-label={t('tooltip.deleteStep', { index: index + 1 })}
+              className={cn(
+                'cursor-pointer',
+                'absolute top-0 right-0 z-10 size-5 -translate-y-1/2 translate-x-1/2 rounded-full',
+                'opacity-0 transition-opacity duration-150',
+                'group-hover/step:opacity-100',
+                'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:border',
+              )}
+            >
+              <X className='size-3' />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('tooltip.deleteStep', { index: index + 1 })}</TooltipContent>
+        </Tooltip>
 
-        <AccordionContent className='bg-muted/10 border-t px-3 relative pb-1'>
-          <div className="w-0.5 h-full absolute left-0 bg-primary/60"></div>
+        <AccordionContent
+          className={cn('bg-muted/10', 'relative px-3 pb-1', 'border-t')}
+        >
+          <div className={cn('bg-primary/60', 'absolute left-0 w-0.5 h-full')} />
           <FunnelStepFiltersEditor
             filters={step.filters}
             onChange={handleFiltersChange}

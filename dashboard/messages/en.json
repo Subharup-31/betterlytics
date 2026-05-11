@@ -2438,13 +2438,10 @@
           "one": "1 filter",
           "many": "{count} filters"
         },
-        "aria": {
+        "tooltip": {
           "deleteStep": "Delete step {index}",
           "reorderStep": "Reorder step {index}",
           "toggleStep": "Toggle step {index}"
-        },
-        "tooltip": {
-          "deleteStep": "Delete this funnel step"
         }
       },
       "edit": {

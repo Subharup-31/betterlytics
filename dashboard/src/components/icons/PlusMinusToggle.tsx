@@ -1,9 +1,5 @@
 import { cn } from '@/lib/utils';
 
-type PlusMinusToggleProps = {
-  className?: string;
-};
-
 /**
  * Plus/minus toggle that morphs `+` ↔ `−` driven by a Radix-style
  * `data-state="open"` on the nearest `group/item` ancestor.
@@ -11,9 +7,10 @@ type PlusMinusToggleProps = {
  * On open: the SVG rotates 180° while the vertical stroke fades to 0.
  * On close: both transitions reverse automatically.
  */
-export function PlusMinusToggle({ className }: PlusMinusToggleProps) {
+export function PlusMinusToggle({ className, ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
+      {...props}
       xmlns='http://www.w3.org/2000/svg'
       viewBox='0 0 24 24'
       fill='none'
