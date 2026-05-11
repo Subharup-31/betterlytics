@@ -2,6 +2,7 @@
 
 import { PlusIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useCallback, useRef } from 'react';
 
 import FunnelBarplot from '@/components/funnels/FunnelBarplot';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,16 @@ export function FunnelDialogContent({
   const isNameEmpty = metadata.name.trim() === '';
   const showNameError = hasAttemptedSubmit && isNameEmpty;
 
+  const stepsListRef = useRef<HTMLDivElement>(null);
+  const handleAddStep = useCallback(() => {
+    addEmptyFunnelStep();
+    requestAnimationFrame(() => {
+      stepsListRef.current?.lastElementChild
+        ?.querySelector<HTMLElement>('[data-focus-target]')
+        ?.focus({ focusVisible: true } as FocusOptions);
+    });
+  }, [addEmptyFunnelStep]);
+
   const { input, options } = useBAQueryParams();
   const { isDemo } = useDashboardAuth();
   const gpQuery = trpc.filters.getGlobalPropertyKeys.useQuery(input, { ...options, enabled: !isDemo });
@@ -95,7 +106,7 @@ export function FunnelDialogContent({
         </div>
         <Button
           variant='outline'
-          onClick={addEmptyFunnelStep}
+          onClick={handleAddStep}
           className='ml-auto cursor-pointer whitespace-nowrap'
         >
           <PlusIcon className='size-4' /> {labels.addStep}
@@ -104,6 +115,7 @@ export function FunnelDialogContent({
 
       <div className='grid min-h-0 flex-1 grid-cols-12 gap-6 overflow-hidden'>
         <FunnelStepAccordion
+          listRef={stepsListRef}
           className='col-span-12 min-h-0 lg:col-span-7'
           steps={funnelSteps}
           initialOpenId={initialOpenId}

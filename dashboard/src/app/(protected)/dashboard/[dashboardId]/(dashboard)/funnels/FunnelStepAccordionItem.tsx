@@ -123,6 +123,7 @@ function FunnelStepAccordionItemComponent({
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder={tFilters('namePlaceholder')}
+                data-focus-target
                 className={cn(
                   'pointer-events-auto cursor-text',
                   'h-8 w-full sm:w-60',

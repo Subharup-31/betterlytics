@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { SaveIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -38,6 +38,8 @@ export function FunnelStepFiltersEditor({
   const { data: isSavedFiltersLimitReached } = useSavedFiltersLimitReached();
   const hasValidFilters = filterEmptyQueryFilters(filters).length > 0;
 
+  const filtersListRef = useRef<HTMLDivElement>(null);
+
   const handleUpdate = useCallback(
     (next: QueryFilter) => {
       onChange(filters.map((f) => (f.id === next.id ? next : f)));
@@ -47,6 +49,11 @@ export function FunnelStepFiltersEditor({
 
   const handleAdd = useCallback(() => {
     onChange([...filters, createEmptyFilter()]);
+    requestAnimationFrame(() => {
+      filtersListRef.current?.lastElementChild
+        ?.querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')
+        ?.focus({ focusVisible: true } as FocusOptions);
+    });
   }, [filters, onChange]);
 
   const handleRemove = useCallback(
@@ -71,7 +78,7 @@ export function FunnelStepFiltersEditor({
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
         >
-          <div className='space-y-1'>
+          <div ref={filtersListRef} className='space-y-1'>
             {filters.map((filter) => (
               <QueryFilterInputRow
                 key={filter.id}

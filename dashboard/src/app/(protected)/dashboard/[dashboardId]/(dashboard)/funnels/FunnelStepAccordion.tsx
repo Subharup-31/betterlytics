@@ -18,7 +18,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type Ref } from 'react';
 
 import { Accordion } from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -37,6 +37,7 @@ type FunnelStepAccordionProps = {
   globalPropertyKeys?: string[];
   hasAttemptedSubmit: boolean;
   className?: string;
+  listRef?: Ref<HTMLDivElement>;
 };
 
 export function FunnelStepAccordion({
@@ -48,6 +49,7 @@ export function FunnelStepAccordion({
   globalPropertyKeys,
   hasAttemptedSubmit,
   className,
+  listRef,
 }: FunnelStepAccordionProps) {
   const [openStepId, setOpenStepId] = useState<string | undefined>(initialOpenId);
 
@@ -156,6 +158,7 @@ export function FunnelStepAccordion({
       <ScrollArea className={cn('lg:-mr-3', className)}>
         <SortableContext items={localSteps.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <Accordion
+            ref={listRef}
             type='single'
             collapsible
             value={openStepId ?? ''}
