@@ -1,3 +1,4 @@
+import { SunsetIcon, TagsIcon, type LucideIcon } from 'lucide-react';
 import { EventTypeRow, EventPropertyAnalytics } from '@/entities/analytics/events.entities';
 import { PropertyRow } from '@/components/events/PropertyRow';
 import { Spinner } from '@/components/ui/spinner';
@@ -54,6 +55,7 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
       <div className='grid grid-cols-1 gap-x-8 gap-y-6 py-4 pr-6 pl-8 @[720px]:grid-cols-2'>
         <PropertyGroup
           label={t('eventProperties')}
+          icon={SunsetIcon}
           properties={eventProperties}
           keyPrefix='event'
           expandedProperties={expandedProperties}
@@ -62,6 +64,7 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
         />
         <PropertyGroup
           label={t('globalProperties')}
+          icon={TagsIcon}
           properties={globalProperties}
           keyPrefix='global'
           expandedProperties={expandedProperties}
@@ -75,6 +78,7 @@ export function ExpandedEventContent({ event, expandedProperties, onToggleProper
 
 interface PropertyGroupProps {
   label: string;
+  icon: LucideIcon;
   properties: EventPropertyAnalytics[];
   keyPrefix: 'event' | 'global';
   expandedProperties: Set<string>;
@@ -84,6 +88,7 @@ interface PropertyGroupProps {
 
 function PropertyGroup({
   label,
+  icon: Icon,
   properties,
   keyPrefix,
   expandedProperties,
@@ -92,7 +97,10 @@ function PropertyGroup({
 }: PropertyGroupProps) {
   return (
     <div>
-      <div className='text-muted-foreground mb-2 text-xs font-medium'>{label}</div>
+      <div className='text-muted-foreground mb-2 flex items-center gap-1.5 text-xs font-medium'>
+        <Icon className='size-3.5' aria-hidden='true' />
+        <span>{label}</span>
+      </div>
       {properties.length === 0 ? (
         <p className='text-muted-foreground py-2 text-xs'>{emptyMessage}</p>
       ) : (

@@ -1,6 +1,5 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
-import { ScrollBar } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { EventPropertyAnalytics } from '@/entities/analytics/events.entities';
 import { PropertyValueBar } from '@/components/PropertyValueBar';
 import { cn } from '@/lib/utils';
@@ -11,8 +10,25 @@ interface PropertyRowProps {
   onToggle: () => void;
 }
 
+const SCROLL_THRESHOLD = 5;
+
 export function PropertyRow({ property, isExpanded, onToggle }: PropertyRowProps) {
   const hasValues = property.topValues.length > 0;
+  const needsScroll = property.topValues.length > SCROLL_THRESHOLD;
+
+  const valuesList = (
+    <div className='ml-7 space-y-2 pr-2'>
+      {property.topValues.map((value, index) => (
+        <PropertyValueBar key={index} value={value} />
+      ))}
+
+      {property.uniqueValueCount > property.topValues.length && (
+        <div className='text-muted-foreground flex items-center gap-2 px-3 py-1.5 text-xs'>
+          <span>+{property.uniqueValueCount - property.topValues.length} more</span>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className='relative space-y-3'>
@@ -44,24 +60,19 @@ export function PropertyRow({ property, isExpanded, onToggle }: PropertyRowProps
       </div>
 
       {isExpanded && hasValues && (
-        <ScrollAreaPrimitive.Root className='relative max-h-[17.5rem]'>
-          <ScrollAreaPrimitive.Viewport className='h-full w-full'>
+        needsScroll ? (
+          <ScrollArea className='relative h-[10rem]'>
+            {/* Connecting border */}
+            <div className='bg-border/80 absolute top-0 bottom-0 left-[1.15rem] z-10 w-px' />
+            {valuesList}
+          </ScrollArea>
+        ) : (
+          <div className='relative'>
             {/* Connecting border */}
             <div className='bg-border/80 absolute top-0 bottom-0 left-[1.15rem] w-px' />
-            <div className='ml-7 space-y-2'>
-              {property.topValues.map((value, index) => (
-                <PropertyValueBar key={index} value={value} />
-              ))}
-
-              {property.uniqueValueCount > property.topValues.length && (
-                <div className='text-muted-foreground flex items-center gap-2 px-3 py-1.5 text-xs'>
-                  <span>+{property.uniqueValueCount - property.topValues.length} more</span>
-                </div>
-              )}
-            </div>
-          </ScrollAreaPrimitive.Viewport>
-          <ScrollBar className='translate-x-1' />
-        </ScrollAreaPrimitive.Root>
+            {valuesList}
+          </div>
+        )
       )}
     </div>
   );

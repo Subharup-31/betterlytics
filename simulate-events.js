@@ -1,4 +1,4 @@
-const ENV = require("dotenv").config({ path: "./.env" });
+require("dotenv").config({ path: "./.env" });
 
 /**
  * CLI Argument Parsing
@@ -62,7 +62,8 @@ const getFlag = (name, fallback) => {
  * Parameters
  */
 const SITE_ID = args[0];
-const TARGET_URL = "http://127.0.0.1:3001/event";
+const TRACKING_ENDPOINT = (process.env.PUBLIC_TRACKING_SERVER_ENDPOINT || "http://127.0.0.1:3001").replace(/\/$/, "");
+const TARGET_URL = `${TRACKING_ENDPOINT}/event`;
 const NUMBER_OF_EVENTS = getFlag("events", DEFAULT_ARGS.NUMBER_OF_EVENTS);
 const NUMBER_OF_USERS = getFlag("users", DEFAULT_ARGS.NUMBER_OF_USERS);
 const SIMULATED_DAYS = getFlag("days", DEFAULT_ARGS.SIMULATED_DAYS);
@@ -73,13 +74,94 @@ const CAMPAIGN_FREQUENCY = getFlag("campaign-freq", DEFAULT_ARGS.CAMPAIGN_FREQUE
 const NUM_CAMPAIGNS = getFlag("campaigns", DEFAULT_ARGS.NUM_CAMPAIGNS);
 
 const CUSTOM_EVENTS = [
+  // cart-checkout — varied currency, payment_method, item_count_bucket
   {
     event_name: "cart-checkout",
-    properties: JSON.stringify({ test_value: 6 }),
+    properties: JSON.stringify({ currency: "USD", payment_method: "card", item_count_bucket: "1-2" }),
+  },
+  {
+    event_name: "cart-checkout",
+    properties: JSON.stringify({ currency: "USD", payment_method: "paypal", item_count_bucket: "3-5" }),
+  },
+  {
+    event_name: "cart-checkout",
+    properties: JSON.stringify({ currency: "EUR", payment_method: "card", item_count_bucket: "1-2" }),
+  },
+  {
+    event_name: "cart-checkout",
+    properties: JSON.stringify({ currency: "GBP", payment_method: "apple_pay", item_count_bucket: "6+" }),
+  },
+
+  // product-clicked — varied product_id, category, position
+  {
+    event_name: "product-clicked",
+    properties: JSON.stringify({ product_id: "abc123", category: "shoes", position: "1" }),
   },
   {
     event_name: "product-clicked",
-    properties: JSON.stringify({ product_id: "abc123" }),
+    properties: JSON.stringify({ product_id: "abc124", category: "shoes", position: "3" }),
+  },
+  {
+    event_name: "product-clicked",
+    properties: JSON.stringify({ product_id: "xyz700", category: "apparel", position: "2" }),
+  },
+  {
+    event_name: "product-clicked",
+    properties: JSON.stringify({ product_id: "kit42", category: "accessories", position: "5" }),
+  },
+
+  // video-played — varied video_id, quality, duration_bucket
+  {
+    event_name: "video-played",
+    properties: JSON.stringify({ video_id: "intro-001", quality: "1080p", duration_bucket: "0-30s" }),
+  },
+  {
+    event_name: "video-played",
+    properties: JSON.stringify({ video_id: "intro-001", quality: "720p", duration_bucket: "30-60s" }),
+  },
+  {
+    event_name: "video-played",
+    properties: JSON.stringify({ video_id: "tutorial-007", quality: "1080p", duration_bucket: "60-120s" }),
+  },
+  {
+    event_name: "video-played",
+    properties: JSON.stringify({ video_id: "tutorial-007", quality: "480p", duration_bucket: "120s+" }),
+  },
+
+  // signup-completed — varied plan, referral_source
+  {
+    event_name: "signup-completed",
+    properties: JSON.stringify({ plan: "free", referral_source: "google" }),
+  },
+  {
+    event_name: "signup-completed",
+    properties: JSON.stringify({ plan: "premium", referral_source: "twitter" }),
+  },
+  {
+    event_name: "signup-completed",
+    properties: JSON.stringify({ plan: "premium", referral_source: "newsletter" }),
+  },
+  {
+    event_name: "signup-completed",
+    properties: JSON.stringify({ plan: "enterprise", referral_source: "partner" }),
+  },
+
+  // search-performed — varied query_length_bucket, result_count_bucket, has_results
+  {
+    event_name: "search-performed",
+    properties: JSON.stringify({ query_length_bucket: "1-3", result_count_bucket: "0", has_results: "false" }),
+  },
+  {
+    event_name: "search-performed",
+    properties: JSON.stringify({ query_length_bucket: "4-10", result_count_bucket: "1-10", has_results: "true" }),
+  },
+  {
+    event_name: "search-performed",
+    properties: JSON.stringify({ query_length_bucket: "4-10", result_count_bucket: "11-50", has_results: "true" }),
+  },
+  {
+    event_name: "search-performed",
+    properties: JSON.stringify({ query_length_bucket: "11+", result_count_bucket: "50+", has_results: "true" }),
   },
 ];
 
@@ -156,7 +238,7 @@ function generateCampaignUrl(baseUrl) {
   return `${baseUrl}?${params.toString()}`;
 }
 
-const PUBLIC_BASE_URL = ENV.PUBLIC_BASE_URL || "http://localhost:3000";
+const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "http://localhost:3000";
 
 const BASE_PAYLOAD = {
   referrer: null,
@@ -246,6 +328,8 @@ function ipToInt(ip) {
  * Pre-process
  */
 console.log("[+] Setting up...");
+console.log(`[+] Target endpoint: ${TARGET_URL}`);
+console.log(`[+] Base URL (in event payloads): ${PUBLIC_BASE_URL}`);
 
 const users = new Array(NUMBER_OF_USERS).fill(0).map(() => ({
   visitor_id: uuidv4(),
