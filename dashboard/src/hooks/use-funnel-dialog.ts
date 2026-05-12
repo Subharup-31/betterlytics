@@ -19,6 +19,10 @@ type UseFunnelDialogOptions = {
   initialSteps?: FunnelStep[];
 };
 
+const isStepSearchable = (step: FunnelStep) =>
+  step.filters.length > 0 &&
+  step.filters.every((f) => Boolean(f.column) && Boolean(f.operator) && f.values.length > 0);
+
 export function useFunnelDialog({
   dashboardId,
   initialName,
@@ -33,10 +37,6 @@ export function useFunnelDialog({
   });
   const debouncedFunnelSteps = useDebounce(funnelSteps, 500);
   const analyticsQuery = useAnalyticsQuery();
-
-  const isStepSearchable = (step: FunnelStep) =>
-    step.filters.length > 0 &&
-    step.filters.every((f) => Boolean(f.column) && Boolean(f.operator) && f.values.length > 0);
 
   const searchableFunnelSteps = useMemo(() => {
     const findFilterableIndex = debouncedFunnelSteps.findIndex((step) => !isStepSearchable(step));

@@ -163,7 +163,11 @@ function FunnelStepAccordionItemComponent({
                 Rendered AFTER the row so tab order is: name → fold toggle. */}
             <AccordionPrimitive.Trigger
               data-slot='step-trigger'
-              aria-label={t('tooltip.toggleStep', { index: index + 1 })}
+              aria-label={
+                step.name.trim()
+                  ? `${t('tooltip.toggleStep', { index: index + 1 })}: ${step.name}`
+                  : t('tooltip.toggleStep', { index: index + 1 })
+              }
               title={t('tooltip.toggleStep', { index: index + 1 })}
               onKeyDown={(e) => {
                 // Prevent Space/Enter on the trigger from bubbling up to the dnd-kit
