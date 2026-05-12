@@ -5,7 +5,6 @@ import { trpc } from '@/trpc/client';
 import { useAnalyticsQuery } from '@/hooks/use-analytics-query';
 import { useQueryState } from '@/hooks/use-query-state';
 import type { FunnelStep } from '@/entities/analytics/funnels.entities';
-import type { PresentedFunnel } from '@/presenters/toFunnel';
 
 export type FunnelMetadata = {
   name: string;
@@ -62,10 +61,9 @@ export function useFunnelDialog({
 
   const funnelPreview = useMemo(() => {
     if (!funnelPreviewData) return null;
-    const data = funnelPreviewData as PresentedFunnel;
     return {
-      ...data,
-      steps: data.steps.map((step) => ({
+      ...funnelPreviewData,
+      steps: funnelPreviewData.steps.map((step) => ({
         ...step,
         step: {
           ...step.step,
