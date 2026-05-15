@@ -43,10 +43,7 @@ export function useFunnelDialog({
     const steps =
       findFilterableIndex === -1 ? debouncedFunnelSteps : debouncedFunnelSteps.slice(0, findFilterableIndex);
 
-    return steps.map((step) => ({
-      ...step,
-      name: '',
-    }));
+    return steps.map((step) => (step.name === '' ? step : { ...step, name: '' }));
   }, [debouncedFunnelSteps]);
 
   const previewQuery = trpc.funnels.preview.useQuery(
@@ -61,26 +58,25 @@ export function useFunnelDialog({
 
   const funnelPreview = useMemo(() => {
     if (!funnelPreviewData) return null;
+    const stepNamesById = new Map(debouncedFunnelSteps.map((s) => [s.id, s.name]));
     return {
       ...funnelPreviewData,
       steps: funnelPreviewData.steps.map((step) => ({
         ...step,
         step: {
           ...step.step,
-          name: debouncedFunnelSteps.find((s) => s.id === step.step.id)?.name || ' - ',
+          name: stepNamesById.get(step.step.id) || ' - ',
         },
       })),
     };
   }, [funnelPreviewData, debouncedFunnelSteps]);
 
   const emptySteps = useMemo(() => {
-    const findFilterableIndex = debouncedFunnelSteps.findIndex((step) => !isStepSearchable(step));
-
-    const steps = findFilterableIndex === -1 ? [] : debouncedFunnelSteps.slice(findFilterableIndex);
-
-    return steps.map((step) => ({
+    const firstEmpty = debouncedFunnelSteps.findIndex((step) => !isStepSearchable(step));
+    if (firstEmpty === -1) return [];
+    return debouncedFunnelSteps.slice(firstEmpty).map((step) => ({
       ...step,
-      name: debouncedFunnelSteps.find((s) => s.id === step.id)?.name || ' - ',
+      name: step.name || ' - ',
     }));
   }, [debouncedFunnelSteps]);
 

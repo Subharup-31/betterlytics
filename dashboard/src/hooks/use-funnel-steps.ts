@@ -1,3 +1,4 @@
+import { createEmptyQueryFilter } from '@/entities/analytics/filter.entities';
 import { type FunnelStep } from '@/entities/analytics/funnels.entities';
 import { generateTempId } from '@/utils/temporaryId';
 import { useCallback, useLayoutEffect, useState } from 'react';
@@ -6,7 +7,7 @@ function createEmptyStep(): FunnelStep {
   return {
     id: generateTempId(),
     name: '',
-    filters: [{ id: generateTempId(), column: 'url', operator: '=', values: [] }],
+    filters: [createEmptyQueryFilter()],
   };
 }
 
