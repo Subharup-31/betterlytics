@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { GripVertical, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useRef } from 'react';
 
 import { FunnelStepFiltersEditor } from '@/app/(protected)/dashboard/[dashboardId]/(dashboard)/funnels/FunnelStepFiltersEditor';
 import { PlusMinusToggle } from '@/components/icons';
@@ -18,6 +18,165 @@ import type { QueryFilter } from '@/entities/analytics/filter.entities';
 import type { FunnelStep } from '@/entities/analytics/funnels.entities';
 import { cn } from '@/lib/utils';
 import { filterEmptyQueryFilters } from '@/utils/queryFilters';
+
+type StepHeaderProps = {
+  step: FunnelStep;
+  index: number;
+  showEmptyError: boolean;
+  onUpdate: (next: FunnelStep) => void;
+};
+
+const StepHeader = memo(function StepHeader({ step, index, showEmptyError, onUpdate }: StepHeaderProps) {
+  const t = useTranslations('components.funnels.create');
+  const tFilters = useTranslations('components.filters');
+
+  const showNameError = showEmptyError && step.name.trim() === '';
+  const filterCount = filterEmptyQueryFilters(step.filters).length;
+  const showFilterEmptyError = showEmptyError && filterCount === 0;
+  const filterCountText =
+    filterCount === 0
+      ? t('filterCount.none')
+      : filterCount === 1
+        ? t('filterCount.one')
+        : t('filterCount.many', { count: filterCount });
+
+  return (
+    <AccordionPrimitive.Header className='group/header relative flex'>
+      <div className='relative flex flex-1'>
+        <div
+          className={cn(
+            'relative z-10 grid w-full items-center',
+            'grid-cols-[1fr_auto_auto] sm:grid-cols-[10rem_1fr_auto_auto]',
+            'gap-1.5 sm:gap-2.5',
+            'pr-2 pl-4 py-2 sm:pr-3 sm:pl-5 sm:py-2.5',
+            'pointer-events-none select-none',
+          )}
+        >
+          <Input
+            value={step.name}
+            onChange={(e) => onUpdate({ ...step, name: e.target.value })}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            placeholder={tFilters('namePlaceholder')}
+            data-focus-target
+            className={cn(
+              'pointer-events-auto cursor-text',
+              'h-8 w-full sm:w-60',
+              'placeholder:text-muted-foreground/70',
+              showNameError && 'border-destructive',
+            )}
+          />
+
+          <span aria-hidden className='h-full' />
+
+          <Badge
+            variant='secondary'
+            className={cn(
+              'hidden sm:inline-flex',
+              'h-5 px-2 text-xs font-medium',
+              showFilterEmptyError && 'border-destructive/50 bg-destructive/10 text-destructive',
+            )}
+          >
+            {filterCountText}
+          </Badge>
+
+          <PlusMinusToggle
+            data-slot='step-fold-indicator'
+            className={cn(
+              'text-muted-foreground size-4 rounded-md',
+              'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-2',
+              'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-ring/50',
+              'group-has-[[data-slot=step-trigger]:focus-visible]/header:border',
+              'group-has-[[data-slot=step-trigger]:focus-visible]/header:border-ring',
+            )}
+          />
+        </div>
+        {/* Transparent trigger overlay — captures clicks for accordion toggling without
+            illegally nesting <input> inside <button>. Clicks fall through the visual row
+            (pointer-events-none) to this overlay, except where elements re-enable
+            pointer-events (e.g. the name input and the delete button).
+            Rendered AFTER the row so tab order is: name → fold toggle. */}
+        <AccordionPrimitive.Trigger
+          data-slot='step-trigger'
+          aria-label={
+            step.name.trim()
+              ? `${t('tooltip.toggleStep', { index: index + 1 })}: ${step.name}`
+              : t('tooltip.toggleStep', { index: index + 1 })
+          }
+          title={t('tooltip.toggleStep', { index: index + 1 })}
+          onKeyDown={(e) => {
+            // Prevent Space/Enter on the trigger from bubbling up to the dnd-kit
+            // listeners on the outer wrapper (which would otherwise initiate a drag).
+            // Radix still fires its own toggle handler.
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.stopPropagation();
+            }
+          }}
+          className={cn(
+            'absolute inset-0 cursor-pointer rounded-md',
+            'focus-visible:ring focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none',
+          )}
+        >
+          {/* Step number — child of Trigger so the protruding half is part of the click target */}
+          <Badge
+            aria-hidden
+            className={cn(
+              'font-mono tabular-nums',
+              'px-1.5 rounded-full',
+              'absolute top-1/2 z-10 -translate-y-1/2',
+              'left-0 -translate-x-3/5',
+            )}
+          >
+            {index + 1}
+          </Badge>
+        </AccordionPrimitive.Trigger>
+      </div>
+    </AccordionPrimitive.Header>
+  );
+});
+
+type DeleteStepButtonProps = {
+  stepId: string;
+  index: number;
+  onRequestRemoval: (id: string) => void;
+};
+
+const DeleteStepButton = memo(function DeleteStepButton({
+  stepId,
+  index,
+  onRequestRemoval,
+}: DeleteStepButtonProps) {
+  const t = useTranslations('components.funnels.create');
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type='button'
+          variant='destructive'
+          size='icon'
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRequestRemoval(stepId);
+          }}
+          aria-label={t('tooltip.deleteStep', { index: index + 1 })}
+          className={cn(
+            'cursor-pointer',
+            'absolute top-0 right-0 z-10 size-5 -translate-y-1/2 translate-x-1/2 rounded-full',
+            'opacity-0 transition-opacity duration-150',
+            'group-hover/step:opacity-100',
+            'max-sm:group-data-[state=open]/item:opacity-100',
+            'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:border',
+          )}
+        >
+          <X className='size-3' />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{t('tooltip.deleteStep', { index: index + 1 })}</TooltipContent>
+    </Tooltip>
+  );
+});
 
 type FunnelStepAccordionItemProps = {
   step: FunnelStep;
@@ -37,27 +196,22 @@ function FunnelStepAccordionItemComponent({
   globalPropertyKeys,
 }: FunnelStepAccordionItemProps) {
   const t = useTranslations('components.funnels.create');
-  const tFilters = useTranslations('components.filters');
 
-  const showNameError = showEmptyError && step.name.trim() === '';
   const filterCount = filterEmptyQueryFilters(step.filters).length;
   const showFilterEmptyError = showEmptyError && filterCount === 0;
-  const filterCountText =
-    filterCount === 0
-      ? t('filterCount.none')
-      : filterCount === 1
-        ? t('filterCount.one')
-        : t('filterCount.many', { count: filterCount });
 
   const sortable = useSortable({ id: step.id });
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = sortable;
   const { onKeyDown: _keyboardActivator, ...pointerListeners } = listeners ?? {};
 
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
   const handleFiltersChange = useCallback(
     (next: QueryFilter[]) => {
-      onUpdate({ ...step, filters: next });
+      onUpdate({ ...stepRef.current, filters: next });
     },
-    [onUpdate, step],
+    [onUpdate],
   );
 
   return (
@@ -108,130 +262,12 @@ function FunnelStepAccordionItemComponent({
           showFilterEmptyError && 'border-destructive/40',
         )}
       >
-        <AccordionPrimitive.Header className='group/header relative flex'>
-          <div className='relative flex flex-1'>
-            <div
-              className={cn(
-                'relative z-10 grid w-full items-center',
-                'grid-cols-[1fr_auto_auto] sm:grid-cols-[10rem_1fr_auto_auto]',
-                'gap-1.5 sm:gap-2.5',
-                'pr-2 pl-4 py-2 sm:pr-3 sm:pl-5 sm:py-2.5',
-                'pointer-events-none select-none',
-              )}
-            >
-              <Input
-                value={step.name}
-                onChange={(e) => onUpdate({ ...step, name: e.target.value })}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-                placeholder={tFilters('namePlaceholder')}
-                data-focus-target
-                className={cn(
-                  'pointer-events-auto cursor-text',
-                  'h-8 w-full sm:w-60',
-                  'placeholder:text-muted-foreground/70',
-                  showNameError && 'border-destructive',
-                )}
-              />
-
-              <span aria-hidden className='h-full' />
-
-              <Badge
-                variant='secondary'
-                className={cn(
-                  'hidden sm:inline-flex',
-                  'h-5 px-2 text-xs font-medium',
-                  showFilterEmptyError && 'border-destructive/50 bg-destructive/10 text-destructive',
-                )}
-              >
-                {filterCountText}
-              </Badge>
-
-              <PlusMinusToggle
-                data-slot='step-fold-indicator'
-                className={cn(
-                  'text-muted-foreground size-4 rounded-md',
-                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-2',
-                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:ring-ring/50',
-                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:border',
-                  'group-has-[[data-slot=step-trigger]:focus-visible]/header:border-ring',
-                )}
-              />
-            </div>
-            {/* Transparent trigger overlay — captures clicks for accordion toggling without
-                illegally nesting <input> inside <button>. Clicks fall through the visual row
-                (pointer-events-none) to this overlay, except where elements re-enable
-                pointer-events (e.g. the name input and the delete button).
-                Rendered AFTER the row so tab order is: name → fold toggle. */}
-            <AccordionPrimitive.Trigger
-              data-slot='step-trigger'
-              aria-label={
-                step.name.trim()
-                  ? `${t('tooltip.toggleStep', { index: index + 1 })}: ${step.name}`
-                  : t('tooltip.toggleStep', { index: index + 1 })
-              }
-              title={t('tooltip.toggleStep', { index: index + 1 })}
-              onKeyDown={(e) => {
-                // Prevent Space/Enter on the trigger from bubbling up to the dnd-kit
-                // listeners on the outer wrapper (which would otherwise initiate a drag).
-                // Radix still fires its own toggle handler.
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.stopPropagation();
-                }
-              }}
-              className={cn(
-                'absolute inset-0 cursor-pointer rounded-md',
-                'focus-visible:ring focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-none',
-              )}
-            >
-              {/* Step number — child of Trigger so the protruding half is part of the click target */}
-              <Badge
-                aria-hidden
-                className={cn(
-                  'font-mono tabular-nums',
-                  'px-1.5 rounded-full',
-                  'absolute top-1/2 z-10 -translate-y-1/2',
-                  'left-0 -translate-x-3/5',
-                )}
-              >
-                {index + 1}
-              </Badge>
-            </AccordionPrimitive.Trigger>
-          </div>
-        </AccordionPrimitive.Header>
+        <StepHeader step={step} index={index} showEmptyError={showEmptyError} onUpdate={onUpdate} />
 
         {/* Delete — top-right corner pip, conditionally visible on hover / focus-within / open */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type='button'
-              variant='destructive'
-              size='icon'
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                onRequestRemoval(step.id);
-              }}
-              aria-label={t('tooltip.deleteStep', { index: index + 1 })}
-              className={cn(
-                'cursor-pointer',
-                'absolute top-0 right-0 z-10 size-5 -translate-y-1/2 translate-x-1/2 rounded-full',
-                'opacity-0 transition-opacity duration-150',
-                'group-hover/step:opacity-100',
-                'max-sm:group-data-[state=open]/item:opacity-100',
-                'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:border',
-              )}
-            >
-              <X className='size-3' />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('tooltip.deleteStep', { index: index + 1 })}</TooltipContent>
-        </Tooltip>
+        <DeleteStepButton stepId={step.id} index={index} onRequestRemoval={onRequestRemoval} />
 
-        <AccordionContent
-          className={cn('bg-muted/10', 'relative px-3 pb-1', 'border-t')}
-        >
+        <AccordionContent className={cn('bg-muted/10', 'relative px-3 pb-1', 'border-t')}>
           <div className={cn('bg-primary/60', 'absolute left-0 w-0.5 h-full')} />
           <FunnelStepFiltersEditor
             filters={step.filters}

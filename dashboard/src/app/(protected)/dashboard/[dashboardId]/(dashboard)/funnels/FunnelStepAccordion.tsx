@@ -151,7 +151,13 @@ export function FunnelStepAccordion({
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <ScrollArea className={cn('lg:-mr-3', className)}>
+      <ScrollArea
+        className={cn(
+          'lg:-mr-3',
+          'max-sm:[&_[data-slot=scroll-area-scrollbar]]:hidden',
+          className,
+        )}
+      >
         <SortableContext items={steps.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <Accordion
             ref={listRef}
