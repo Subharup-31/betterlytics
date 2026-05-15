@@ -38,7 +38,7 @@ export function FunnelDialogLayout({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
-        className='bg-background flex flex-col w-screen h-dvh max-w-none rounded-none border-0 sm:w-[80dvw] sm:h-auto sm:max-h-[90dvh] sm:min-h-[70dvh] sm:!max-w-7xl sm:rounded-lg sm:border'
+        className='bg-background flex flex-col w-screen h-dvh max-w-none rounded-none border-0 sm:w-[80dvw] sm:h-auto sm:max-h-[90dvh] sm:!max-w-7xl sm:rounded-lg sm:border [&>button]:cursor-pointer'
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

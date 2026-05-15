@@ -71,8 +71,8 @@ export function FunnelDialogContent({
   const globalPropertyKeys = isDemo || loading ? undefined : (data ?? []);
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-4 p-4 bg-card border-border border-1 rounded-lg'>
-      <div className='flex flex-wrap items-end gap-4'>
+    <div className='flex min-h-0 flex-1 flex-col p-2 gap-1 sm:gap-2 sm:p-4 bg-card border-border border-1 rounded-lg'>
+      <div className='flex flex-wrap items-end gap-2 sm:gap-4'>
         <div className='w-full sm:w-auto sm:max-w-md sm:min-w-40'>
           <Label htmlFor='name' className='text-foreground mb-1 block'>
             {labels.name} <span className='text-destructive'>*</span>
@@ -105,7 +105,7 @@ export function FunnelDialogContent({
         </Button>
       </div>
 
-      <div className='grid min-h-0 flex-1 grid-cols-12 gap-6 overflow-hidden'>
+      <div className='grid min-h-0 flex-1 grid-cols-12 gap-6 overflow-hidden lg:grid-rows-[minmax(0,550px)]'>
         <FunnelStepAccordion
           listRef={stepsListRef}
           className='col-span-12 min-h-0 lg:col-span-7'
@@ -118,7 +118,7 @@ export function FunnelDialogContent({
           hasAttemptedSubmit={hasAttemptedSubmit}
         />
         <FunnelBarplot
-          className='hidden py-3 min-h-[300px] lg:flex lg:col-span-5 [&_[data-slot=funnel-barplot-card]]:bg-secondary/50'
+          className='hidden pt-3 lg:flex lg:col-span-5 [&_[data-slot=funnel-barplot-card]]:bg-secondary/50 min-h-96'
           funnel={funnelPreview}
           emptySteps={emptySteps}
           status={previewStatus}

@@ -159,7 +159,7 @@ export function FunnelStepAccordion({
             collapsible
             value={openStepId ?? ''}
             onValueChange={(value) => setOpenStepId(value || undefined)}
-            className='flex flex-col gap-3 py-3 px-3 sm:pl-1'
+            className='flex flex-col gap-3 py-3 px-3 sm:pl-1 lg:pr-5'
           >
             {steps.map((step, index) => (
               <FunnelStepAccordionItem
