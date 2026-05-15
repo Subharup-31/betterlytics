@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { SaveIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -21,7 +21,7 @@ type FunnelStepFiltersEditorProps = {
   globalPropertyKeys?: string[];
 };
 
-export function FunnelStepFiltersEditor({
+function FunnelStepFiltersEditorComponent({
   filters,
   onChange,
   globalPropertyKeys,
@@ -128,3 +128,6 @@ export function FunnelStepFiltersEditor({
     </div>
   );
 }
+
+export const FunnelStepFiltersEditor = memo(FunnelStepFiltersEditorComponent);
+FunnelStepFiltersEditor.displayName = 'FunnelStepFiltersEditor';

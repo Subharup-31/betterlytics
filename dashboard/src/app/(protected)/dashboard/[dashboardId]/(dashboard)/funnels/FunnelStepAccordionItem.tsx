@@ -67,7 +67,8 @@ function FunnelStepAccordionItemComponent({
       className={cn(
         'group/step relative flex items-start',
         'gap-2 sm:gap-4',
-        isDragging && 'z-10 cursor-grabbing drop-shadow-lg [&_*]:!cursor-grabbing',
+        'will-change-transform',
+        isDragging && 'z-10 cursor-grabbing drop-shadow-lg [&_button]:cursor-grabbing [&_input]:cursor-grabbing',
       )}
       {...pointerListeners}
     >
@@ -75,7 +76,7 @@ function FunnelStepAccordionItemComponent({
           Hidden on mobile; touch-and-hold on the row body drives drag there via the
           TouchSensor delay constraint. The handle owns `attributes` so it remains the
           keyboard focus + screen-reader target for drag on desktop. */}
-      <Tooltip open={isDragging ? false : undefined}>
+      <Tooltip>
         <TooltipTrigger asChild>
           <div
             {...attributes}
@@ -92,7 +93,9 @@ function FunnelStepAccordionItemComponent({
             <GripVertical className='size-5' />
           </div>
         </TooltipTrigger>
-        <TooltipContent>{t('tooltip.reorderStep', { index: index + 1 })}</TooltipContent>
+        <TooltipContent className={cn(isDragging && 'opacity-0')}>
+          {t('tooltip.reorderStep', { index: index + 1 })}
+        </TooltipContent>
       </Tooltip>
 
       <AccordionItem
