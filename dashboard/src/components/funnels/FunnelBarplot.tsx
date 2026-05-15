@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react';
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatFunnelStep } from '@/utils/queryFilterFormatters';
+import { FilterDescription } from '@/components/filters/FilterDescription';
 import { useLocale, useTranslations } from 'next-intl';
 import { Spinner } from '@/components/ui/spinner';
 import { FunnelChartSkeleton } from '@/components/skeleton/FunnelChartSkeleton';
@@ -161,7 +161,6 @@ function FunnelStep({
   fill: boolean;
 }) {
   const locale = useLocale();
-  const tFilters = useTranslations('components.filters');
   const tPlot = useTranslations('components.funnels.plot');
   return (
     <Tooltip key={index} delayDuration={0}>
@@ -246,10 +245,13 @@ function FunnelStep({
         </div>
       </TooltipTrigger>
       <TooltipContent sideOffset={8} className='bg-popover border shadow-xl'>
-        <div className='space-y-0 text-center'>
-          <p className='text-popover-foreground rounded-md p-2 font-medium'>
-            {formatFunnelStep(step.step, tFilters)}
-          </p>
+        <div className='text-popover-foreground flex flex-wrap items-center gap-1 rounded-md p-2 font-medium'>
+          {step.step.filters.map((filter, i) => (
+            <React.Fragment key={filter.id}>
+              {i > 0 && <span className='text-muted-foreground/80'>AND</span>}
+              <FilterDescription filter={filter} />
+            </React.Fragment>
+          ))}
         </div>
       </TooltipContent>
     </Tooltip>
