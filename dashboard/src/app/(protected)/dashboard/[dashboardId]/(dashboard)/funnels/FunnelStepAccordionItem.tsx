@@ -75,7 +75,7 @@ function FunnelStepAccordionItemComponent({
           Hidden on mobile; touch-and-hold on the row body drives drag there via the
           TouchSensor delay constraint. The handle owns `attributes` so it remains the
           keyboard focus + screen-reader target for drag on desktop. */}
-      <Tooltip>
+      <Tooltip open={isDragging ? false : undefined}>
         <TooltipTrigger asChild>
           <div
             {...attributes}
