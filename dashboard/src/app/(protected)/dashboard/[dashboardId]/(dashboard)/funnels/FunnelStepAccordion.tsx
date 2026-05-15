@@ -22,9 +22,9 @@ import { useCallback, useEffect, useRef, useState, type Ref } from 'react';
 
 import { Accordion } from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { createEmptyQueryFilter } from '@/entities/analytics/filter.entities';
 import type { FunnelStep } from '@/entities/analytics/funnels.entities';
 import { cn } from '@/lib/utils';
-import { generateTempId } from '@/utils/temporaryId';
 
 import FunnelStepAccordionItem from '@/app/(protected)/dashboard/[dashboardId]/(dashboard)/funnels/FunnelStepAccordionItem';
 
@@ -53,13 +53,6 @@ export function FunnelStepAccordion({
 }: FunnelStepAccordionProps) {
   const [openStepId, setOpenStepId] = useState<string | undefined>(initialOpenId);
 
-  // Local-during-drag mirror — keeps the preview tRPC query stable while the user drags.
-  const [localSteps, setLocalSteps] = useState(steps);
-  const isDraggingRef = useRef(false);
-  useEffect(() => {
-    if (!isDraggingRef.current) setLocalSteps(steps);
-  }, [steps]);
-
   // Diff effect: drop the open id if its step disappeared; focus the latest appended step.
   const prevIdsRef = useRef<string[]>(steps.map((s) => s.id));
   useEffect(() => {
@@ -80,7 +73,7 @@ export function FunnelStepAccordion({
         onUpdateStep({
           id,
           name: '',
-          filters: [{ id: generateTempId(), column: 'url', operator: '=', values: [] }],
+          filters: [createEmptyQueryFilter()],
         });
       } else {
         onRemoveStep(id);
@@ -98,6 +91,9 @@ export function FunnelStepAccordion({
 
   // Snapshot the dragged item's open state so we can restore it after drop/cancel.
   const draggedItemPriorOpenRef = useRef<{ id: string; wasOpen: boolean } | null>(null);
+  // Freeze the steps array at drag-start so an unrelated parent re-render mid-drag
+  // doesn't shift the indices under our hands when computing the reorder.
+  const draggedStepsRef = useRef<FunnelStep[] | null>(null);
 
   const restoreDraggedOpenState = useCallback(() => {
     const snapshot = draggedItemPriorOpenRef.current;
@@ -107,44 +103,44 @@ export function FunnelStepAccordion({
     }
   }, []);
 
-  const handleDragStart = useCallback((event: DragStartEvent) => {
-    isDraggingRef.current = true;
-    const id = String(event.active.id);
-    setOpenStepId((prev) => {
-      const wasOpen = prev === id;
-      draggedItemPriorOpenRef.current = { id, wasOpen };
-      return wasOpen ? undefined : prev;
-    });
-  }, []);
+  const handleDragStart = useCallback(
+    (event: DragStartEvent) => {
+      draggedStepsRef.current = steps;
+      const id = String(event.active.id);
+      setOpenStepId((prev) => {
+        const wasOpen = prev === id;
+        draggedItemPriorOpenRef.current = { id, wasOpen };
+        return wasOpen ? undefined : prev;
+      });
+    },
+    [steps],
+  );
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
+      const snapshot = draggedStepsRef.current ?? steps;
+      draggedStepsRef.current = null;
       const { active, over } = event;
-      isDraggingRef.current = false;
       if (!over || active.id === over.id) {
-        setLocalSteps(steps);
         restoreDraggedOpenState();
         return;
       }
-      const oldIndex = localSteps.findIndex((s) => s.id === active.id);
-      const newIndex = localSteps.findIndex((s) => s.id === over.id);
+      const oldIndex = snapshot.findIndex((s) => s.id === active.id);
+      const newIndex = snapshot.findIndex((s) => s.id === over.id);
       if (oldIndex < 0 || newIndex < 0) {
         restoreDraggedOpenState();
         return;
       }
-      const reordered = arrayMove(localSteps, oldIndex, newIndex);
-      setLocalSteps(reordered);
-      onReorder(reordered);
+      onReorder(arrayMove(snapshot, oldIndex, newIndex));
       restoreDraggedOpenState();
     },
-    [localSteps, onReorder, restoreDraggedOpenState, steps],
+    [steps, onReorder, restoreDraggedOpenState],
   );
 
   const handleDragCancel = useCallback(() => {
-    isDraggingRef.current = false;
-    setLocalSteps(steps);
+    draggedStepsRef.current = null;
     restoreDraggedOpenState();
-  }, [restoreDraggedOpenState, steps]);
+  }, [restoreDraggedOpenState]);
 
   return (
     <DndContext
@@ -156,7 +152,7 @@ export function FunnelStepAccordion({
       onDragCancel={handleDragCancel}
     >
       <ScrollArea className={cn('lg:-mr-3', className)}>
-        <SortableContext items={localSteps.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={steps.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <Accordion
             ref={listRef}
             type='single'
@@ -165,7 +161,7 @@ export function FunnelStepAccordion({
             onValueChange={(value) => setOpenStepId(value || undefined)}
             className='flex flex-col gap-3 py-3 px-3 sm:pl-1'
           >
-            {localSteps.map((step, index) => (
+            {steps.map((step, index) => (
               <FunnelStepAccordionItem
                 key={step.id}
                 step={step}

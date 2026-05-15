@@ -13,18 +13,13 @@ import { SaveQueryFilterDialog } from '@/components/filters/SaveQueryFilterDialo
 import { DisabledTooltip } from '@/components/tooltip/DisabledTooltip';
 import { useSavedFiltersLimitReached } from '@/hooks/use-saved-filters';
 import { filterEmptyQueryFilters } from '@/utils/queryFilters';
-import { generateTempId } from '@/utils/temporaryId';
-import type { QueryFilter } from '@/entities/analytics/filter.entities';
+import { createEmptyQueryFilter, type QueryFilter } from '@/entities/analytics/filter.entities';
 
 type FunnelStepFiltersEditorProps = {
   filters: QueryFilter[];
   onChange: (next: QueryFilter[]) => void;
   globalPropertyKeys?: string[];
 };
-
-function createEmptyFilter(): QueryFilter {
-  return { id: generateTempId(), column: 'url', operator: '=', values: [] };
-}
 
 export function FunnelStepFiltersEditor({
   filters,
@@ -48,7 +43,7 @@ export function FunnelStepFiltersEditor({
   );
 
   const handleAdd = useCallback(() => {
-    onChange([...filters, createEmptyFilter()]);
+    onChange([...filters, createEmptyQueryFilter()]);
     requestAnimationFrame(() => {
       filtersListRef.current?.lastElementChild
         ?.querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')
@@ -60,7 +55,7 @@ export function FunnelStepFiltersEditor({
     (id: QueryFilter['id']) => {
       // Preserve "at least one filter" — replace last with an empty filter row instead of removing.
       if (filters.length <= 1) {
-        onChange([createEmptyFilter()]);
+        onChange([createEmptyQueryFilter()]);
       } else {
         onChange(filters.filter((f) => f.id !== id));
       }

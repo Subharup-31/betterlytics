@@ -19,18 +19,7 @@ import { useBAQueryParams } from '@/trpc/hooks';
 import { FunnelStepAccordion } from '@/app/(protected)/dashboard/[dashboardId]/(dashboard)/funnels/FunnelStepAccordion';
 
 type FunnelDialogContentProps = {
-  metadata: ReturnType<typeof useFunnelDialog>['metadata'];
-  setName: ReturnType<typeof useFunnelDialog>['setName'];
-  setIsStrict: ReturnType<typeof useFunnelDialog>['setIsStrict'];
-  funnelSteps: ReturnType<typeof useFunnelDialog>['funnelSteps'];
-  addEmptyFunnelStep: ReturnType<typeof useFunnelDialog>['addEmptyFunnelStep'];
-  setFunnelSteps: ReturnType<typeof useFunnelDialog>['setFunnelSteps'];
-  updateFunnelStep: ReturnType<typeof useFunnelDialog>['updateFunnelStep'];
-  removeFunnelStep: ReturnType<typeof useFunnelDialog>['removeFunnelStep'];
-  funnelPreview: ReturnType<typeof useFunnelDialog>['funnelPreview'];
-  emptySteps: ReturnType<typeof useFunnelDialog>['emptySteps'];
-  previewStatus: ReturnType<typeof useFunnelDialog>['previewStatus'];
-  previewRefetching: ReturnType<typeof useFunnelDialog>['previewRefetching'];
+  dialog: ReturnType<typeof useFunnelDialog>;
   hasAttemptedSubmit: boolean;
   initialOpenId: string | undefined;
   labels: {
@@ -42,22 +31,25 @@ type FunnelDialogContentProps = {
 };
 
 export function FunnelDialogContent({
-  metadata,
-  setName,
-  setIsStrict,
-  funnelSteps,
-  addEmptyFunnelStep,
-  setFunnelSteps,
-  updateFunnelStep,
-  removeFunnelStep,
-  funnelPreview,
-  emptySteps,
-  previewStatus,
-  previewRefetching,
+  dialog,
   hasAttemptedSubmit,
   initialOpenId,
   labels,
 }: FunnelDialogContentProps) {
+  const {
+    metadata,
+    setName,
+    setIsStrict,
+    funnelSteps,
+    addEmptyFunnelStep,
+    setFunnelSteps,
+    updateFunnelStep,
+    removeFunnelStep,
+    funnelPreview,
+    emptySteps,
+    previewStatus,
+    previewRefetching,
+  } = dialog;
   const t = useTranslations('components.funnels.preview');
   const isNameEmpty = metadata.name.trim() === '';
   const showNameError = hasAttemptedSubmit && isNameEmpty;

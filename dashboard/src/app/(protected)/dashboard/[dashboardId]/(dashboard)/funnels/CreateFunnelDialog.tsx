@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { trpc } from '@/trpc/client';
 import { useFunnelDialog } from '@/hooks/use-funnel-dialog';
 import { CreateFunnelSchema } from '@/entities/analytics/funnels.entities';
+import { createEmptyQueryFilter } from '@/entities/analytics/filter.entities';
 import { generateTempId } from '@/utils/temporaryId';
 import { FunnelDialogContent } from './FunnelDialogContent';
 import { FunnelDialogLayout } from './FunnelDialogLayout';
@@ -21,16 +22,8 @@ type CreateFunnelDialogProps = {
 };
 
 const createDefaultSteps = () => [
-  {
-    id: generateTempId(),
-    name: '',
-    filters: [{ id: generateTempId(), column: 'url' as const, operator: '=' as const, values: [] }],
-  },
-  {
-    id: generateTempId(),
-    name: '',
-    filters: [{ id: generateTempId(), column: 'url' as const, operator: '=' as const, values: [] }],
-  },
+  { id: generateTempId(), name: '', filters: [createEmptyQueryFilter()] },
+  { id: generateTempId(), name: '', filters: [createEmptyQueryFilter()] },
 ];
 
 export function CreateFunnelDialog({ triggerText, triggerVariant, disabled }: CreateFunnelDialogProps) {
@@ -39,25 +32,12 @@ export function CreateFunnelDialog({ triggerText, triggerVariant, disabled }: Cr
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const dashboardId = useDashboardId();
   const utils = trpc.useUtils();
-  const {
-    metadata,
-    setName,
-    setIsStrict,
-    funnelSteps,
-    addEmptyFunnelStep,
-    updateFunnelStep,
-    removeFunnelStep,
-    funnelPreview,
-    emptySteps,
-    reset,
-    previewStatus,
-    previewRefetching,
-    setFunnelSteps,
-  } = useFunnelDialog({
+  const dialog = useFunnelDialog({
     dashboardId,
     initialName: '',
     initialSteps: createDefaultSteps(),
   });
+  const { metadata, funnelSteps, reset } = dialog;
 
   const isCreateValid = useMemo(
     () =>
@@ -124,18 +104,7 @@ export function CreateFunnelDialog({ triggerText, triggerVariant, disabled }: Cr
       }
     >
       <FunnelDialogContent
-        metadata={metadata}
-        setName={setName}
-        setIsStrict={setIsStrict}
-        funnelSteps={funnelSteps}
-        addEmptyFunnelStep={addEmptyFunnelStep}
-        setFunnelSteps={setFunnelSteps}
-        updateFunnelStep={updateFunnelStep}
-        removeFunnelStep={removeFunnelStep}
-        funnelPreview={funnelPreview}
-        emptySteps={emptySteps}
-        previewStatus={previewStatus}
-        previewRefetching={previewRefetching}
+        dialog={dialog}
         hasAttemptedSubmit={hasAttemptedSubmit}
         initialOpenId={funnelSteps[0]?.id}
         labels={{

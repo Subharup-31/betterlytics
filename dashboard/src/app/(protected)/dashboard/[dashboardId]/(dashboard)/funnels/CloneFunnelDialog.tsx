@@ -27,21 +27,7 @@ export function CloneFunnelDialog({ funnel, disabled }: CloneFunnelDialogProps) 
   const [isOpen, setIsOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
-  const {
-    metadata,
-    setName,
-    setIsStrict,
-    funnelSteps,
-    addEmptyFunnelStep,
-    setFunnelSteps,
-    updateFunnelStep,
-    removeFunnelStep,
-    funnelPreview,
-    emptySteps,
-    previewStatus,
-    previewRefetching,
-    reset,
-  } = useFunnelDialog({
+  const dialog = useFunnelDialog({
     dashboardId,
     initialName: `${funnel.name} (copy)`,
     initialIsStrict: funnel.isStrict,
@@ -51,6 +37,7 @@ export function CloneFunnelDialog({ funnel, disabled }: CloneFunnelDialogProps) 
       filters: step.filters.map((f) => ({ ...f, id: generateTempId() })),
     })),
   });
+  const { metadata, funnelSteps, reset } = dialog;
 
   const isCreateValid = useMemo(
     () =>
@@ -117,18 +104,7 @@ export function CloneFunnelDialog({ funnel, disabled }: CloneFunnelDialogProps) 
       }
     >
       <FunnelDialogContent
-        metadata={metadata}
-        setName={setName}
-        setIsStrict={setIsStrict}
-        funnelSteps={funnelSteps}
-        addEmptyFunnelStep={addEmptyFunnelStep}
-        setFunnelSteps={setFunnelSteps}
-        updateFunnelStep={updateFunnelStep}
-        removeFunnelStep={removeFunnelStep}
-        funnelPreview={funnelPreview}
-        emptySteps={emptySteps}
-        previewStatus={previewStatus}
-        previewRefetching={previewRefetching}
+        dialog={dialog}
         hasAttemptedSubmit={hasAttemptedSubmit}
         initialOpenId={undefined}
         labels={{

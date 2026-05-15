@@ -35,26 +35,13 @@ export function EditFunnelDialog({ funnel, disabled }: EditFunnelDialogProps) {
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const dashboardId = useDashboardId();
   const utils = trpc.useUtils();
-  const {
-    metadata,
-    setName,
-    setIsStrict,
-    funnelSteps,
-    addEmptyFunnelStep,
-    setFunnelSteps,
-    updateFunnelStep,
-    removeFunnelStep,
-    funnelPreview,
-    emptySteps,
-    previewStatus,
-    previewRefetching,
-    reset,
-  } = useFunnelDialog({
+  const dialog = useFunnelDialog({
     dashboardId,
     initialName: funnel.name,
     initialIsStrict: funnel.isStrict,
     initialSteps: funnel.steps.map((step) => step.step),
   });
+  const { metadata, funnelSteps, reset } = dialog;
 
   const isEditValid = useMemo(
     () =>
@@ -100,7 +87,7 @@ export function EditFunnelDialog({ funnel, disabled }: EditFunnelDialogProps) {
       .catch(() => {
         toast.error(t('edit.errorMessage'));
       });
-  }, [dashboardId, funnel.id, funnelSteps, metadata.isStrict, metadata.name, t, reset, utils]);
+  }, [dashboardId, funnel.id, funnelSteps, metadata.isStrict, metadata.name, t, utils]);
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -139,18 +126,7 @@ export function EditFunnelDialog({ funnel, disabled }: EditFunnelDialogProps) {
       }
     >
       <FunnelDialogContent
-        metadata={metadata}
-        setName={setName}
-        setIsStrict={setIsStrict}
-        funnelSteps={funnelSteps}
-        addEmptyFunnelStep={addEmptyFunnelStep}
-        setFunnelSteps={setFunnelSteps}
-        updateFunnelStep={updateFunnelStep}
-        removeFunnelStep={removeFunnelStep}
-        funnelPreview={funnelPreview}
-        emptySteps={emptySteps}
-        previewStatus={previewStatus}
-        previewRefetching={previewRefetching}
+        dialog={dialog}
         hasAttemptedSubmit={hasAttemptedSubmit}
         initialOpenId={undefined}
         labels={{
